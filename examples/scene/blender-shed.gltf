@@ -1,0 +1,104 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.3.47",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Shed"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Shed",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 30,
+      "max": [
+        4,
+        3,
+        0
+      ],
+      "min": [
+        0,
+        0,
+        -6
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 30,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 30,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 48,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 360,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 360,
+      "byteOffset": 360,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 240,
+      "byteOffset": 720,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 96,
+      "byteOffset": 960,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1056,
+      "uri": "data:application/octet-stream;base64,AAAAAAAAAAAAAACAAAAAAAAAAAAAAACAAAAAAAAAAAAAAACAAACAQAAAAAAAAACAAACAQAAAAAAAAACAAACAQAAAAAAAAACAAACAQAAAAEAAAACAAACAQAAAAEAAAACAAACAQAAAAEAAAACAAAAAQAAAQEAAAACAAAAAQAAAQEAAAACAAAAAQAAAQEAAAACAAAAAAAAAAEAAAACAAAAAAAAAAEAAAACAAAAAAAAAAEAAAACAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAMDAAACAQAAAAAAAAMDAAACAQAAAAAAAAMDAAACAQAAAAAAAAMDAAACAQAAAAEAAAMDAAACAQAAAAEAAAMDAAACAQAAAAEAAAMDAAAAAQAAAQEAAAMDAAAAAQAAAQEAAAMDAAAAAQAAAQEAAAMDAAAAAAAAAAEAAAMDAAAAAAAAAAEAAAMDAAAAAAAAAAEAAAMDAAAAAAAAAAAAAAIA/AAAAAAAAgL8AAAAAAACAvwAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAgL8AAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/LvnkPi75ZD8AAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/LvnkPi75ZD8AAAAALvnkvi75ZD8AAAAAAAAAAAAAAAAAAIA/Lvnkvi75ZD8AAAAAAACAvwAAAAAAAAAAAAAAAAAAAAAAAIC/AAAAAAAAgL8AAAAAAACAvwAAAAAAAAAAAAAAAAAAAAAAAIC/AAAAAAAAgL8AAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIC/LvnkPi75ZD8AAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIC/LvnkPi75ZD8AAAAALvnkvi75ZD8AAAAAAAAAAAAAAAAAAIC/Lvnkvi75ZD8AAAAAAACAvwAAAAAAAAAAAAAAAAAAgD8AAAAAAACAPwAAAACqqio/q6oqPwAAgD8AAAAAqqqqPgAAAAAAAIA/q6oqP6qqKj8AAAAAAACAPwAAAACqqio/q6qqPgAAAD8AAAAALZggPwAAAAAAAIA/AAAAAKqqKj8AAAAALZggPwAAAAAAAIA/H6YYvvCsMz8AAIA/AACAPwAAgD+qqio/LvnkPsKzzj4AAIA/qqqqPgAAgD8AAIA/H6YYP/CsMz8AAIA/AACAPwAAgD+qqio/ps++PgAAgD8AAIA/LZggPwAAgD8AAIA/AAAAAAAAgD8AAIA/LZggPwAAgD8AAIA/DAAAAAMAAwAGAAkAAwAJAAwADwAbABgAGAAVABIAGAASAA8AAQAQABMAAQATAAQABQAUABcABQAXAAgABwAWABkABwAZAAoACwAaABwACwAcAA0ADgAdABEADgARAAIA"
+    }
+  ]
+}

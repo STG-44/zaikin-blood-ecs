@@ -38,6 +38,15 @@ jobs:
           blood check
           blood test --engine vm
           blood test --engine native --release
+      - name: Load one Blender model and update two independent instances
+        run: |
+          cp -R examples/scene "$RUNNER_TEMP/scene"
+          cd "$RUNNER_TEMP/scene"
+          blood pkg lock
+          cat package.lock
+          blood check
+          blood build --release scene.main -o ./simulate
+          ./simulate < blender-shed.gltf
       - name: Compare one million entities after the correctness checks
         run: |
           rustup toolchain install 1.91.1 --profile minimal
