@@ -38,3 +38,7 @@ jobs:
           blood check
           blood test --engine vm
           blood test --engine native --release
+      - name: Compare one million entities after the correctness checks
+        run: |
+          rustup toolchain install 1.91.1 --profile minimal
+          python3 bench/run.py
