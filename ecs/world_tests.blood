@@ -54,3 +54,38 @@ test "only matching entities move" {
     assert fixed.x == 1.0 && fixed.y == 2.0 && fixed.z == 3.0
     assert w.position(velocity_only) is .None
 }
+
+test "each pool repairs its own moved row independently" {
+    let w = World.new()
+    let a = w.spawn()?
+    let b = w.spawn()?
+    let c = w.spawn()?
+    assert w.set_position(a, Position { x: 1.0, y: 0.0, z: 0.0 })
+    assert w.set_position(b, Position { x: 2.0, y: 0.0, z: 0.0 })
+    assert w.set_position(c, Position { x: 3.0, y: 0.0, z: 0.0 })
+    assert w.set_velocity(c, Velocity { x: 30.0, y: 0.0, z: 0.0 })
+    assert w.set_velocity(a, Velocity { x: 10.0, y: 0.0, z: 0.0 })
+    assert w.set_velocity(b, Velocity { x: 20.0, y: 0.0, z: 0.0 })
+    assert w.despawn(a)
+    assert w.step(1.0) == 2
+    let .Some(pb) = w.position(b) else { assert false; return }
+    let .Some(pc) = w.position(c) else { assert false; return }
+    assert pb.x == 22.0 && pc.x == 33.0
+    assert w.remove_velocity(c) && !w.remove_velocity(c)
+    assert w.remove_position(b) && !w.remove_position(b)
+    assert w.step(1.0) == 0
+    assert w.len() == 2
+}
+
+test "replacement updates one row and custom systems see the latest values" {
+    let w = World.new()
+    let a = w.spawn()?
+    assert w.set_position(a, Position { x: 1.0, y: 0.0, z: 0.0 })
+    assert w.set_position(a, Position { x: 5.0, y: 0.0, z: 0.0 })
+    assert w.set_velocity(a, Velocity { x: 3.0, y: 0.0, z: 0.0 })
+    assert w.set_velocity(a, Velocity { x: 8.0, y: 0.0, z: 0.0 })
+    let count = w.map_moving { p, v => Position { x: p.x * v.x, y: p.y, z: p.z } }
+    assert count == 1
+    let .Some(value) = w.position(a) else { assert false; return }
+    assert value.x == 40.0
+}

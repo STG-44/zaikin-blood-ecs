@@ -129,7 +129,7 @@ pub fn World.map_moving(mut w: World, update: |Position, Velocity| -> Position) 
 }
 
 pub fn World.step(mut w: World, dt: f32) -> u64 {
-    w.map_moving { (p, v) =>
+    w.map_moving { p, v =>
         Position { x: p.x + dt * v.x, y: p.y + dt * v.y, z: p.z + dt * v.z }
     }
 }
