@@ -89,3 +89,42 @@ test "replacement updates one row and custom systems see the latest values" {
     let .Some(value) = w.position(a) else { assert false; return }
     assert value.x == 40.0
 }
+
+test "sparse holes, refills and repeated churn preserve all surviving values" {
+    let w = World.new()
+    let ids: Vec<Entity> = []
+    for i in 0u64..256u64 {
+        let e = w.spawn()?
+        ids.push(e)
+        if i % 2 == 0 { assert w.set_position(e, Position { x: i.to_f32(), y: 0.0, z: 0.0 }) }
+        if i % 3 == 0 { assert w.set_velocity(e, Velocity { x: 2.0, y: 0.0, z: 0.0 }) }
+    }
+    for i in 0u64..256u64 {
+        if i % 5 == 0 { assert w.despawn(ids[i]) }
+    }
+    let count = 0u64
+    for i in 0u64..256u64 {
+        if i % 5 == 0 {
+            let fresh = w.spawn()?
+            assert w.position(fresh) is .None
+            assert w.velocity(fresh) is .None
+            assert !w.contains(ids[i])
+        } else if i % 6 == 0 { count += 1 }
+    }
+    assert w.len() == 256 && w.step(0.5) == count
+    for i in 0u64..256u64 {
+        if i % 5 != 0 && i % 2 == 0 {
+            let .Some(p) = w.position(ids[i]) else { assert false; return }
+            let expected = if i % 3 == 0 { i + 1 } else { i }
+            assert p.x == expected.to_f32()
+        } else { assert w.position(ids[i]) is .None }
+    }
+}
+
+test "empty worlds and out-of-bounds handles are harmless" {
+    let w = World.new()
+    let invalid = Entity { index: LIMIT, generation: 0 }
+    assert !w.contains(invalid) && !w.despawn(invalid)
+    assert w.step(0.25) == 0 && w.len() == 0
+    assert w.velocity(invalid) is .None
+}

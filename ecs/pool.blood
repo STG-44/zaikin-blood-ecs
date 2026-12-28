@@ -31,7 +31,7 @@ priv fn put<T: std.Copy>(mut p: Pool<T>, id: u32, value: T) {
         return
     }
     p.owners.push(id)
-    p.values.push(value)
+    p.values.push(value.clone())
     p.sparse[slot] = p.values.len().to_u32()
 }
 
@@ -49,7 +49,7 @@ priv fn erase<T: std.Copy>(mut p: Pool<T>, id: u32) -> bool {
     let last = p.values.len() - 1
     if dst != last {
         let owner = p.owners[last]
-        let value = p.values[last]
+        let value = p.values[last].clone()
         p.owners[dst] = owner
         p.values[dst] = value
         p.sparse[owner.to_u64()] = n.to_u32()
