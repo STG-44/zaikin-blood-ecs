@@ -1,0 +1,61 @@
+namespace zecs
+
+// A dense component array plus a slot-to-row map. Zero means absent, other values
+// are dense row + 1. Only World may use a pool after checking the generation.
+priv struct Pool<T> {
+    sparse: Vec<u32>,
+    owners: Vec<u32>,
+    values: Vec<T>,
+}
+
+priv fn pool<T: std.Copy>(capacity: u64) -> Pool<T> {
+    Pool {
+        sparse: Vec.with_capacity(capacity),
+        owners: Vec.with_capacity(capacity),
+        values: Vec.with_capacity(capacity),
+    }
+}
+
+priv fn row<T: std.Copy>(p: Pool<T>, id: u32) -> u64 {
+    let slot = id.to_u64()
+    if slot >= p.sparse.len() { return 0 }
+    p.sparse[slot].to_u64()
+}
+
+priv fn put<T: std.Copy>(mut p: Pool<T>, id: u32, value: T) {
+    let slot = id.to_u64()
+    while p.sparse.len() <= slot { p.sparse.push(0) }
+    let n = p.sparse[slot].to_u64()
+    if n != 0 {
+        p.values[n - 1] = value
+        return
+    }
+    p.owners.push(id)
+    p.values.push(value)
+    p.sparse[slot] = p.values.len().to_u32()
+}
+
+priv fn get<T: std.Copy>(p: Pool<T>, id: u32) -> Option<T> {
+    let n = row(p, id)
+    if n == 0 { return .None }
+    .Some(p.values[n - 1])
+}
+
+// Fill a gap from the last row, then repair the moved owner's reverse mapping.
+priv fn erase<T: std.Copy>(mut p: Pool<T>, id: u32) -> bool {
+    let n = row(p, id)
+    if n == 0 { return false }
+    let dst = n - 1
+    let last = p.values.len() - 1
+    if dst != last {
+        let owner = p.owners[last]
+        let value = p.values[last]
+        p.owners[dst] = owner
+        p.values[dst] = value
+        p.sparse[owner.to_u64()] = n.to_u32()
+    }
+    p.owners.truncate(last)
+    p.values.truncate(last)
+    p.sparse[id.to_u64()] = 0
+    true
+}

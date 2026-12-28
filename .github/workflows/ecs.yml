@@ -1,0 +1,40 @@
+name: Serial ECS
+on:
+  push:
+    branches: [main, feat/serial-ecs]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ecs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BLOOD_CPU: x86-64-v3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install pinned Blood toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz \
+            --output blood.tar.gz
+          echo '0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  blood.tar.gz' | sha256sum --check
+          mkdir toolchain
+          tar -xzf blood.tar.gz -C toolchain
+          chmod +x toolchain/blood
+          echo "$RUNNER_TEMP/toolchain" >> "$GITHUB_PATH"
+      - name: Verify entity lifecycle and motion
+        run: |
+          clang --version
+          blood --version
+          blood check
+          blood test --engine vm
+          blood test --engine native --release

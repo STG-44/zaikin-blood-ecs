@@ -1,0 +1,56 @@
+namespace zecs
+
+test "old handles cannot read, replace or delete a new occupant" {
+    let w = World.new()
+    let a = w.spawn()?
+    assert w.contains(a) && w.len() == 1
+    assert w.set_position(a, Position { x: 5.0, y: 1.0, z: 2.0 })
+    assert w.set_velocity(a, Velocity { x: 0.0, y: 1.0, z: 0.0 })
+    assert w.despawn(a)
+    assert !w.despawn(a) && w.len() == 0
+    let b = w.spawn()?
+    assert a.index == b.index && a.generation != b.generation
+    assert w.position(b) is .None
+    assert w.velocity(b) is .None
+    assert w.set_position(b, Position { x: 9.0, y: 0.0, z: 1.0 })
+    assert !w.set_position(a, Position { x: 3.0, y: 1.0, z: 2.0 })
+    assert !w.set_velocity(a, Velocity { x: 1.0, y: 0.0, z: 0.0 })
+    assert !w.remove_position(a) && !w.remove_velocity(a)
+    assert !w.despawn(a) && w.contains(b)
+    assert w.position(a) is .None
+    let .Some(p) = w.position(b) else { assert false; return }
+    assert p.x == 9.0
+}
+
+test "generation exhaustion retires a slot permanently" {
+    let w = World.new()
+    let first = w.spawn()?
+    w.slots[0] = Slot { generation: LIMIT - 1, alive: true }
+    assert w.despawn(Entity { index: first.index, generation: LIMIT - 1 })
+    let last = w.spawn()?
+    assert last.index == first.index && last.generation == LIMIT
+    assert w.despawn(last)
+    let next = w.spawn()?
+    assert next.index != first.index
+    assert !w.contains(first) && !w.contains(last)
+    assert w.len() == 1
+}
+
+test "only matching entities move" {
+    let w = World.with_capacity(3)
+    let moving = w.spawn()?
+    let still = w.spawn()?
+    let velocity_only = w.spawn()?
+    let p = Position { x: 1.0, y: 2.0, z: 3.0 }
+    let v = Velocity { x: 4.0, y: -2.0, z: 1.0 }
+    assert w.set_position(moving, p)
+    assert w.set_position(still, p)
+    assert w.set_velocity(velocity_only, v)
+    assert w.set_velocity(moving, v)
+    assert w.step(0.5) == 1
+    let .Some(q) = w.position(moving) else { assert false; return }
+    assert q.x == 3.0 && q.y == 1.0 && q.z == 3.5
+    let .Some(fixed) = w.position(still) else { assert false; return }
+    assert fixed.x == 1.0 && fixed.y == 2.0 && fixed.z == 3.0
+    assert w.position(velocity_only) is .None
+}
