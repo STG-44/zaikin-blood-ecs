@@ -1,0 +1,32 @@
+namespace scene
+
+/// Load one mesh asset once and place two instances in a small simulation.
+/// Mesh coordinates stay local. Each entity supplies its own translation.
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError, zecs.Full, zgltf.Problem } {
+    let bytes = std.sys.Stdio.read_all_bytes(zgltf.MAX_BYTES)?
+    let asset = zgltf.decode(bytes.view_of())?
+    let bottom = asset.primitives[0].positions[0].y
+    let top = bottom
+    for part in asset.primitives {
+        for p in part.positions {
+            if p.y < bottom { bottom = p.y }
+            if p.y > top { top = p.y }
+        }
+    }
+
+    let w = zecs.World.new()
+    let fixed = w.spawn()?
+    let lift = w.spawn()?
+    let origin = zecs.Position { x: 0.0, y: 0.0, z: 0.0 }
+    if !w.set_position(fixed, origin) { return 1 }
+    if !w.set_position(lift, zecs.Position { x: 8.0, y: 0.0, z: 0.0 }) { return 1 }
+    if !w.set_velocity(lift, zecs.Velocity { x: 0.0, y: 1.5, z: 0.0 }) { return 1 }
+    for i in 0u64..8u64 {
+        if w.step(0.25) != 1 { return 2 }
+    }
+    let .Some(a) = w.position(fixed) else { return 3 }
+    let .Some(b) = w.position(lift) else { return 3 }
+    if a.y != 0.0 || b.y != 3.0 { return 4 }
+    std.sys.Stdio.write_out("scene: triangles=${asset.triangles} instances=${w.len()} fixed_y=[${bottom + a.y},${top + a.y}] lift_y=[${bottom + b.y},${top + b.y}]\n")?
+    0
+}

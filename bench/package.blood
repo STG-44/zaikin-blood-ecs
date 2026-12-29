@@ -1,0 +1,1 @@
+Package { name: "motion", src: ".", entry: "motion.main", caps: [.Stdio], deps: [Dep { name: "zecs" }] }

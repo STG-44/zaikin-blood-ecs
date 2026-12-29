@@ -1,0 +1,24 @@
+Package {
+    name: "scene"
+    entry: "scene.main"
+    src: "."
+    caps: [.Stdio]
+    deps: [
+        Dep {
+            name: "zecs"
+            source: .Git {
+                url: "https://github.com/STG-44/zaikin-blood-ecs.git"
+                rev: "84b9e5b9af3b0e1d08772160dfccb6a6c07b00be"
+                path: "ecs"
+            }
+        }
+        Dep {
+            name: "zgltf"
+            source: .Git {
+                url: "https://github.com/STG-44/zaikin-blood-assets.git"
+                rev: "6988276f0d6ab19665e25ad18441ae3016015f56"
+                path: "gltf"
+            }
+        }
+    ]
+}

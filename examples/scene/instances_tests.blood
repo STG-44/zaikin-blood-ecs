@@ -1,0 +1,17 @@
+namespace scene
+
+test "moving one instance leaves a second instance at its origin" {
+    let world = zecs.World.new()
+    let id = world.spawn()?
+    let other = world.spawn()?
+    let origin = zecs.Position { x: 1.0, y: 0.0, z: 0.0 }
+    assert world.set_position(id, origin)
+    assert world.set_position(other, origin)
+    assert world.set_velocity(id, zecs.Velocity { x: 4.0, y: 0.0, z: 0.0 })
+    assert world.step(0.25) == 1
+    let .Some(p) = world.position(id) else { assert false; return }
+    let .Some(q) = world.position(other) else { assert false; return }
+    assert p.x == 2.0 && q.x == 1.0
+    assert world.despawn(id)
+    assert !world.contains(id) && world.contains(other)
+}

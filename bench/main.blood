@@ -1,0 +1,55 @@
+namespace motion
+
+priv const N: u32 = 1000000u32
+priv const STEPS: u64 = 64u64
+
+priv fn initial(i: u64) -> zecs.Position {
+    zecs.Position {
+        x: (i % 251).to_f32(),
+        y: (i % 193).to_f32(),
+        z: (i % 151).to_f32(),
+    }
+}
+
+priv fn speed(i: u64) -> zecs.Velocity {
+    zecs.Velocity {
+        x: (i % 7).to_f32() - 3.0,
+        y: (i % 5).to_f32() - 2.0,
+        z: (i % 3).to_f32() - 1.0,
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } fails { zecs.Full, std.sys.IoError } {
+    let w = zecs.World.with_capacity(N)
+    for i in 0u64..N.to_u64() {
+        let e = w.spawn()?
+        if !w.set_position(e, initial(i)) { return 1 }
+        if i % 4 != 0 {
+            if !w.set_velocity(e, speed(i)) { return 1 }
+        }
+    }
+    let visits = 0u64
+    let start = std.perf.now_ns()
+    for tick in 0u64..STEPS {
+        visits += w.step(0.25)
+    }
+    let checked = visits.black_box()
+    let elapsed = std.perf.now_ns() - start
+
+    if checked != 48000000 || w.len() != N.to_u64() { return 2 }
+    let sum = 0.0f64
+    for i in 0u64..N.to_u64() {
+        let e = zecs.Entity { index: i.to_u32(), generation: 1 }
+        let .Some(p) = w.position(e) else { return 3 }
+        let before = initial(i)
+        let v = speed(i)
+        let dt = if i % 4 == 0 { 0.0f32 } else { 16.0f32 }
+        if p.x != before.x + v.x * dt || p.y != before.y + v.y * dt || p.z != before.z + v.z * dt {
+            return 4
+        }
+        sum += p.x.to_f64() + 3.0 * p.y.to_f64() + 7.0 * p.z.to_f64()
+    }
+    let checksum = sum.to_u64()
+    std.sys.Stdio.write_out("$elapsed $checked $checksum\n")?
+    0
+}
