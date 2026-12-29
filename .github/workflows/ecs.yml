@@ -42,11 +42,17 @@ jobs:
         run: |
           cp -R examples/scene "$RUNNER_TEMP/scene"
           cd "$RUNNER_TEMP/scene"
-          blood pkg lock
-          cat package.lock
+          cp package.lock "$RUNNER_TEMP/scene.lock"
+          blood pkg fetch
+          cmp package.lock "$RUNNER_TEMP/scene.lock"
           blood check
+          blood test --engine vm
+          blood test --engine native --release
           blood build --release scene.main -o ./simulate
-          ./simulate < blender-shed.gltf
+          ./simulate < blender-shed.gltf | tee scene.txt
+          grep -Fx 'scene: triangles=16 instances=2 fixed_y=[0.0,3.0] lift_y=[3.0,6.0]' scene.txt
+      - name: Recompute the stored timing and memory summaries
+        run: python3 bench/verify.py
       - name: Compare one million entities after the correctness checks
         run: |
           rustup toolchain install 1.91.1 --profile minimal
